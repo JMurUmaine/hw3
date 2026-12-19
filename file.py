@@ -147,11 +147,13 @@ def buildQuoteTable(movies, storage):
 titleCollisions, titleTime = buildTitleTable(movies, storageArray)
 quoteCollisions, quoteTime = buildQuoteTable(movies, quoteStorageArray)
 
+print("Hash Function #1")
 print("Title table:")
 print("Collisions:", titleCollisions)
 print("Unused Spaces:", findEmpties(storageArray))
 print("Time Taken:", titleTime)
 print()
+print("Hash Function #1")
 print("Quote table:")
 print("Collisions:", quoteCollisions)
 print("Unused Spaces:", findEmpties(quoteStorageArray))
