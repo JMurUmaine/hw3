@@ -3,17 +3,18 @@
 #into, then a function for each titles and quotes, that returns BOTH
 #the collision amount, and time taken.
 
-#this next hash function improves further via adding the ascii value, however multiplying it a constant ammount.
+#this time the hash function was improved further by making it so the index that every value is matters, so 'meat' and 'team' don't give the same output
+
 
 #Title table:
-#Collisions: 87852562
+#Collisions: 1329800
 #Unused Spaces: 0
-#Time Taken: 5.179342746734619
+#Time Taken: 0.12165951728820801
 
 #Quote table:
-#Collisions: 92777935
+#Collisions: 1273300
 #Unused Spaces: 0
-#Time Taken: 5.127843856811523
+#Time Taken: 0.15027427673339844
 
 #ord function was looked up.
 
@@ -82,12 +83,14 @@ def insertViaQuote(storage,input):
 
 
 
-# I tried improving further by adding the ascii value but multiplying it by a constant amount
+# Made the index of the character matter so that 'team' and 'meat' don't give the same key.
 
 def buildHash(input):
     key = 1
+    i = 1
     for ch in input:
-        key += ord(ch) * 50
+        key += ord(ch)*i*50
+        i+=1
     return key
 
 
@@ -147,13 +150,13 @@ def buildQuoteTable(movies, storage):
 titleCollisions, titleTime = buildTitleTable(movies, storageArray)
 quoteCollisions, quoteTime = buildQuoteTable(movies, quoteStorageArray)
 
-print("Hash Function #3 - add, then multiply by constant")
+print("Hash Function #4 - index matters")
 print("Title table:")
 print("Collisions:", titleCollisions)
 print("Unused Spaces:", findEmpties(storageArray))
 print("Time Taken:", titleTime)
 print()
-print("Hash Function #3 - add, then multiply by constant")
+print("Hash Function #4 - index matters")
 print("Quote table:")
 print("Collisions:", quoteCollisions)
 print("Unused Spaces:", findEmpties(quoteStorageArray))
