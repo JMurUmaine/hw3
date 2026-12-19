@@ -3,18 +3,18 @@
 #into, then a function for each titles and quotes, that returns BOTH
 #the collision amount, and time taken.
 
-#this time the hash function was improved further by making it so the index that every value is matters, so 'meat' and 'team' don't give the same output
-
+#this is the linked version. Other than that, the hash function used is the original one.
 
 #Title table:
-#Collisions: 1329800
-#Unused Spaces: 0
-#Time Taken: 0.12165951728820801
+#Collisions: 1135183
+#Unused Spaces: 4900
+#Time Taken: 0.07610249519348145
+
 
 #Quote table:
-#Collisions: 1273300
-#Unused Spaces: 0
-#Time Taken: 0.15027427673339844
+#Collisions: 1123518
+#Unused Spaces: 4900
+#Time Taken: 0.0941157341003418
 
 #ord function was looked up.
 
@@ -38,7 +38,7 @@ def createMovie(title,genre,release,director,revenue,rating,duration,producer,qu
     }
     return movie
 
-#LOAD MOVIES FUNCTION - reads the movie file and puts it into a movies array
+#LOAD MOVIES FUNCTION
 def loadMovies(filename):
     movies = []
     with open(filename, newline="", encoding="utf-8") as f:
@@ -50,66 +50,91 @@ def loadMovies(filename):
             movies.append(createMovie(*[field.strip() for field in row]))
     return movies
 
-#FINDS AN OPEN INDEX - returns an index to put the movie. if can't find an open one, returns None
-def findOpenIndex(initialIndex,storage):
-    storageLength = len(storage)
-    for i in range(initialIndex,storageLength):
-        if storage[i] == None:
-            return i
-    for i in range(0,initialIndex):
-        if storage[i] == None:
-            return i
-    return None
-    
 
-#kinda just puts everything together
-def insertViaTitle(storage,input):
-    hashKey = buildHash(input["title"])
-    index = indexifyKey(hashKey,len(storage))
-    validIndex = findOpenIndex(index,storage)
-    if validIndex == None:
-        return None
-    storage[validIndex] = input
-    return (validIndex - index) % len(storage)
-
-def insertViaQuote(storage,input):
-    hashKey = buildHash(input["quote"])
-    index = indexifyKey(hashKey,len(storage))
-    validIndex = findOpenIndex(index,storage)
-    if validIndex == None:
-        return None
-    storage[validIndex] = input
-    return (validIndex - index) % len(storage)
+#LINKED LIST NODE
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
 
 
 
-# Made the index of the character matter so that 'team' and 'meat' don't give the same key.
 
 def buildHash(input):
     key = 1
-    i = 1
     for ch in input:
-        key += ord(ch)*i*50
-        i+=1
+        key += ord(ch) * 50
     return key
 
 
- 
 #makes an index to check first in the array. takes a hash & the size of the storing array and returns an index
 def indexifyKey(hash,size):
     return hash % size
 
 
-# function to find not used indices
+#puts everything together. returns the number of nodes already in the chain
+#(the "collisions" for this insert)
+def insertViaTitle(storage,input):
+    hashKey = buildHash(input["title"])
+    index = indexifyKey(hashKey,len(storage))
+
+    newNode = Node(input)
+
+    # if the index is empty just make the new node the head
+    if storage[index] is None:
+        storage[index] = newNode
+        return 0
+
+    # otherwise find the end of the linked list and add it there
+    collisions = 1
+    current = storage[index]
+    while current.next is not None:
+        current = current.next
+        collisions += 1
+    current.next = newNode
+    #return the collision
+    return collisions
+
+
+def insertViaQuote(storage,input):
+    hashKey = buildHash(input["quote"])
+    index = indexifyKey(hashKey,len(storage))
+
+    newNode = Node(input)
+
+    # if the index is empty just make the new node the head
+    if storage[index] is None:
+        storage[index] = newNode
+        return 0
+
+    # otherwise find the end of the linked list and add it there
+    collisions = 1
+    current = storage[index]
+    while current.next is not None:
+        current = current.next
+        collisions += 1
+    current.next = newNode
+    #return the collision
+    return collisions
+
+
+#lookup by title, walks the chain at the hashed index
+def findMovie(storage,title):
+    index = indexifyKey(buildHash(title),len(storage))
+    current = storage[index]
+    while current is not None:
+        if current.data["title"] == title:
+            return current.data
+        current = current.next
+    return None
+
+
 def findEmpties(array):
     empties = 0
-    for index in array:
-        if index == None:
+    for bucket in array:
+        if bucket is None:
             empties += 1
     return empties
-
-
-
 
 
 #START HERE
@@ -117,7 +142,7 @@ def findEmpties(array):
 print("starting sort")
 
 #make storage
-storageSize = 15000
+storageSize = 5000
 storageArray = [None] * storageSize
 
 #make quote storage
@@ -129,34 +154,27 @@ def buildTitleTable(movies, storage):
     collisions = 0
     start = time.time()
     for movie in movies:
-        steps = insertViaTitle(storage, movie)
-        if steps is None:
-            print("title table full")
-            break
-        collisions += steps
+        collisions += insertViaTitle(storage, movie)
     return collisions, time.time() - start
 
 def buildQuoteTable(movies, storage):
     collisions = 0
     start = time.time()
     for movie in movies:
-        steps = insertViaQuote(storage, movie)
-        if steps is None:
-            print("quote table full")
-            break
-        collisions += steps
+        collisions += insertViaQuote(storage, movie)
     return collisions, time.time() - start
 
 titleCollisions, titleTime = buildTitleTable(movies, storageArray)
 quoteCollisions, quoteTime = buildQuoteTable(movies, quoteStorageArray)
 
-print("Hash Function #4 - index matters")
+print("")
+print("Hash function #5 - Linked version")
 print("Title table:")
 print("Collisions:", titleCollisions)
 print("Unused Spaces:", findEmpties(storageArray))
 print("Time Taken:", titleTime)
 print()
-print("Hash Function #4 - index matters")
+print("Hash function #5 - Linked version")
 print("Quote table:")
 print("Collisions:", quoteCollisions)
 print("Unused Spaces:", findEmpties(quoteStorageArray))
