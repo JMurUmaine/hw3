@@ -3,7 +3,7 @@
 #into, then a function for each titles and quotes, that returns BOTH
 #the collision amount, and time taken.
 
-#this first hash function is VERY primitive, and it just adds to the key the value of the ascii value of every character. THIS is the dumb hash.
+#this next hash function improves further via adding the ascii value, however multiplying it a constant ammount.
 
 #Title table:
 #Collisions: 87852562
@@ -82,12 +82,12 @@ def insertViaQuote(storage,input):
 
 
 
-# As my dumb hash function I just added the value of every ascii value to the hash
+# I tried improving further by adding the ascii value but multiplying it by a constant amount
 
 def buildHash(input):
-    key = 0
+    key = 1
     for ch in input:
-        key += ord(ch)
+        key += ord(ch) * 50
     return key
 
 
@@ -147,13 +147,13 @@ def buildQuoteTable(movies, storage):
 titleCollisions, titleTime = buildTitleTable(movies, storageArray)
 quoteCollisions, quoteTime = buildQuoteTable(movies, quoteStorageArray)
 
-print("Hash Function #1")
+print("Hash Function #3 - add, then multiply by constant")
 print("Title table:")
 print("Collisions:", titleCollisions)
 print("Unused Spaces:", findEmpties(storageArray))
 print("Time Taken:", titleTime)
 print()
-print("Hash Function #1")
+print("Hash Function #3 - add, then multiply by constant")
 print("Quote table:")
 print("Collisions:", quoteCollisions)
 print("Unused Spaces:", findEmpties(quoteStorageArray))
